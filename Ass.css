@@ -1,0 +1,345 @@
+:root {
+    --bg: #f4f3fb;
+    --fg: #1d1b2e;
+    --card: #fff;
+    --accent: #6c5ce7;
+    --muted: #6b6880;
+
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dark mode settings */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #15141f;
+        --fg: #ecebf7;
+        --card: #23212f;
+        --accent: #9d8fff;
+        --muted: #a09db5;
+    }
+}
+
+/* Apply box sizing to all elements */
+* {
+    box-sizing: border-box;
+}
+
+/* Main page styling */
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+/* Hide radio buttons */
+input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.burger {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    z-index: 30;
+
+    width: 44px;
+    height: 44px;
+
+    background: var(--card);
+    border-radius: 10px;
+
+    display: grid;
+    place-content: center;
+    gap: 5px;
+
+    cursor: pointer;
+    box-shadow: 0 2px 8px #0003;
+}
+
+/* Three lines of the menu icon */
+.burger i {
+    display: block;
+    width: 22px;
+    height: 3px;
+    background: var(--fg);
+    border-radius: 2px;
+}
+
+/* Side navigation menu */
+.menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 240px;
+    padding: 70px 16px 16px;
+
+    background: var(--card);
+    z-index: 20;
+
+    /* Hide menu outside the screen */
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+
+    overflow-y: auto;
+    box-shadow: 2px 0 12px #0003;
+}
+
+/* Show menu when checkbox is selected */
+#menu:checked ~ .menu {
+    transform: none;
+}
+
+.menu ul {
+    margin: 0;
+    padding: 0;
+}
+
+.menu li {
+    list-style: none;
+    padding: 10px 0;
+    border-bottom: 1px solid #8883;
+}
+
+.menu b {
+    display: block;
+}
+
+.menu small {
+    color: var(--muted);
+}
+
+h1 {
+    text-align: center;
+    margin: 0;
+    padding: 22px 16px 8px;
+    font-size: 1.4rem;
+}
+
+.gallery {
+    display: grid;
+
+    /* Display four profiles in each row */
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 14px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px;
+}
+/* Each profile container */
+.box {
+    aspect-ratio: 1;
+    position: relative;
+}
+
+/* Profile names and descriptions */
+.caption {
+    text-align: center;
+    padding-top: 6px;
+    line-height: 1.3;
+    font-size: clamp(0.7rem, 2.8vw, 0.95rem);
+}
+
+.caption b,
+.caption span,
+.caption em {
+    display: block;
+}
+
+.caption span {
+    color: var(--muted);
+}
+
+.caption em {
+    font-style: normal;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Hide caption when a profile is selected */
+.cell:has(.pick:checked) .caption {
+    visibility: hidden;
+}
+
+/* Basic profile card design */
+.card {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    border-radius: 14px;
+    overflow: hidden;
+
+    position: relative;
+
+    background: var(--c);
+    color: #fff;
+
+    cursor: pointer;
+
+    transition: filter 0.35s, transform 0.2s;
+}
+
+/* Different background colours for profiles */
+.cell:nth-child(1) { --c: #6c5ce7; }
+.cell:nth-child(2) { --c: #e17055; }
+.cell:nth-child(3) { --c: #00b894; }
+.cell:nth-child(4) { --c: #0984e3; }
+.cell:nth-child(5) { --c: #d63031; }
+.cell:nth-child(6) { --c: #fdcb6e; }
+.cell:nth-child(7) { --c: #e84393; }
+.cell:nth-child(8) { --c: #00cec9; }
+.cell:nth-child(9) { --c: #636e72; }
+
+/* Slightly enlarge card when mouse hovers over it */
+.card:hover {
+    transform: scale(1.03);
+}
+
+/* Profile image area */
+.pic {
+    background: var(--img, none) center/cover no-repeat;
+    text-shadow: 0 1px 6px #0008;
+
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    font-size: clamp(1.6rem, 8vw, 3.5rem);
+    font-weight: 700;
+}
+
+/* Hide profile information initially */
+.info {
+    display: none;
+}
+
+/* Dark transparent layer behind selected profile */
+.overlay {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 5;
+    cursor: zoom-out;
+}
+
+/* Show overlay when a profile is selected */
+.gallery:has(.pick:checked) .overlay {
+    display: block;
+}
+
+/* Blur and darken profiles that are not selected */
+.gallery:has(.pick:checked)
+.cell:not(:has(.pick:checked)) .card {
+
+    filter: blur(8px) brightness(0.7);
+    pointer-events: none;
+}
+
+/* Move selected profile to the centre of the screen */
+.cell:has(.pick:checked) .card {
+
+    position: fixed;
+    z-index: 10;
+
+    top: 50%;
+    left: 50%;
+
+    width: min(88vw, 340px);
+    height: auto;
+    aspect-ratio: auto;
+
+    /* Centre the profile */
+    transform: translate(-50%, -50%);
+
+    cursor: default;
+
+    background: var(--card);
+    color: var(--fg);
+
+    box-shadow: 0 20px 60px #0007;
+
+    /* Opening animation */
+    animation: pop 0.3s ease;
+}
+
+
+/* Image inside enlarged profile */
+.cell:has(.pick:checked) .pic {
+    height: 200px;
+    background-color: var(--c);
+    color: #fff;
+}
+
+/* Show profile information */
+.cell:has(.pick:checked) .info {
+    display: block;
+    padding: 16px 18px 20px;
+}
+
+
+/* Profile name */
+.info h2 {
+    margin: 0 0 4px;
+    font-size: 1.3rem;
+}
+
+/* Profile descriptions */
+.info p {
+    margin: 6px 0 0;
+}
+
+/* Information labels */
+.info .k {
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Close button design */
+.close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+
+    background: #0008;
+    color: #fff;
+
+    display: none;
+    place-items: center;
+
+    cursor: pointer;
+    z-index: 2;
+}
+
+/* Display close button on selected profile */
+.cell:has(.pick:checked) .close {
+    display: grid;
+}
+
+@keyframes pop {
+
+    from {
+        transform: translate(-50%, -50%) scale(0.7);
+        opacity: 0;
+    }
+
+}
